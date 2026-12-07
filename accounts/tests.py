@@ -173,6 +173,17 @@ class AccountTests(TestCase):
         })
         self.assertRedirects(response, reverse("assistant:chat"))
 
+    def test_password_minimum_is_eight_characters(self):
+        def register(username, password):
+            return self.client.post(reverse("accounts:register"), {
+                "username": username, "email": f"{username}@example.com", "first_name": "", "last_name": "",
+                "password1": password, "password2": password,
+            })
+
+        self.assertEqual(register("seven", "Qz7#mKp").status_code, 200)  # 7 chars: form shown again with error
+        self.assertFalse(User.objects.filter(username="seven").exists())
+        self.assertRedirects(register("eight", "Qz7#mKp2"), reverse("assistant:chat"))  # exactly 8: accepted
+
     def test_superuser_is_admin_role(self):
         admin = User.objects.create_superuser("root", "root@example.com", "pw-123456789")
         self.assertEqual(admin.role, User.Role.ADMIN)

@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Welcome{% endblock %}
 {% block content %}
 <div class="row justify-content-center py-5">
   <div class="col-lg-8 text-center">
+    <img class="hero-logo mb-4" src="{% static 'img/suchitra-academy-logo.svg' %}" alt="Suchitra Academy International School" width="104" height="120">
     <h1 class="display-6 fw-semibold mb-3">Ask Suchitra Academy's policies a question</h1>
     <p class="lead text-body-secondary mb-4">
       Plain-language answers drawn only from the school's policy documents, each with a citation to the

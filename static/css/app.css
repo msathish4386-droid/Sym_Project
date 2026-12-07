@@ -1,40 +1,141 @@
+/* ==========================================================================
+   Suchitra Academy brand theme
+   Colours are taken from https://suchitra.in/ (site CSS and the official logo SVG):
+     maroon #a11b22  primary accent (headings, accent bars)  | #a2141c / #7e0007 darker maroons (header, panels)
+     gold   #df9d13  highlights / hover accents (logo, CTAs) | navy #062e6b (logo)
+   Typeface: Poppins (the site's body and heading font). Corners: small, as on the site.
+   Tints and shades below are mixes of these colours, not new colours.
+   ========================================================================== */
+:root {
+  --sa-maroon: #a11b22;
+  --sa-maroon-dark: #7e0007;
+  --sa-maroon-header: #a2141c;
+  --sa-gold: #df9d13;
+  --sa-navy: #062e6b;
+  --sa-maroon-tint: color-mix(in srgb, var(--sa-maroon) 7%, #fff);
+  --sa-gold-tint: color-mix(in srgb, var(--sa-gold) 12%, #fff);
+
+  /* Re-point Bootstrap's theme variables at the brand */
+  --bs-primary: var(--sa-maroon);
+  --bs-primary-rgb: 161, 27, 34;
+  --bs-primary-text-emphasis: var(--sa-maroon-dark);
+  --bs-primary-bg-subtle: var(--sa-maroon-tint);
+  --bs-primary-border-subtle: color-mix(in srgb, var(--sa-maroon) 30%, #fff);
+  --bs-link-color: var(--sa-maroon);
+  --bs-link-color-rgb: 161, 27, 34;
+  --bs-link-hover-color: var(--sa-maroon-dark);
+  --bs-link-hover-color-rgb: 126, 0, 7;
+  --bs-focus-ring-color: rgba(161, 27, 34, .25);
+  --bs-body-font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-body-font-size: .95rem;
+  --bs-border-radius: .375rem;
+  --bs-border-radius-lg: .5rem;
+}
+
+body { background: #fafafa; }
+h1, h2, h3, .h1, .h2, .h3, .h4, .h5 { color: var(--sa-maroon); font-weight: 600; }
+.h6, h6 { font-weight: 600; }
+
+/* Buttons: Bootstrap compiles its blue into each variant, so override the variant variables */
+.btn { font-weight: 500; }
+.btn-primary {
+  --bs-btn-bg: var(--sa-maroon); --bs-btn-border-color: var(--sa-maroon);
+  --bs-btn-hover-bg: var(--sa-maroon-dark); --bs-btn-hover-border-color: var(--sa-maroon-dark);
+  --bs-btn-active-bg: var(--sa-maroon-dark); --bs-btn-active-border-color: var(--sa-maroon-dark);
+  --bs-btn-disabled-bg: var(--sa-maroon); --bs-btn-disabled-border-color: var(--sa-maroon);
+  --bs-btn-focus-shadow-rgb: 161, 27, 34;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--sa-maroon); --bs-btn-border-color: var(--sa-maroon);
+  --bs-btn-hover-bg: var(--sa-maroon); --bs-btn-hover-border-color: var(--sa-maroon);
+  --bs-btn-active-bg: var(--sa-maroon-dark); --bs-btn-active-border-color: var(--sa-maroon-dark);
+  --bs-btn-focus-shadow-rgb: 161, 27, 34;
+}
+.btn-link { --bs-btn-color: var(--sa-maroon); --bs-btn-hover-color: var(--sa-maroon-dark); }
+
+/* Form controls: focus ring and checked state in brand colours */
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: color-mix(in srgb, var(--sa-maroon) 50%, #fff);
+  box-shadow: 0 0 0 .2rem rgba(161, 27, 34, .18);
+}
+.form-check-input:checked { background-color: var(--sa-maroon); border-color: var(--sa-maroon); }
+
+/* Header: white bar with the maroon + gold accent rule used across the site */
+.navbar {
+  min-height: 57px; padding-block: .25rem; background: #fff !important;
+  border-bottom: 3px solid var(--sa-maroon) !important; box-shadow: 0 1px 0 var(--sa-gold);
+}
+.navbar-brand { display: flex; align-items: center; gap: .6rem; padding-block: 0; color: var(--sa-maroon); }
+.navbar-brand:hover { color: var(--sa-maroon-dark); }
+.navbar-brand .text-primary { color: var(--sa-gold) !important; }
+.brand-logo { height: 44px; width: auto; }
+.navbar .nav-link { font-weight: 500; color: #333; }
+.navbar .nav-link:hover, .navbar .nav-link:focus { color: var(--sa-maroon); }
+.hero-logo { height: 120px; width: auto; }
+/* Sign-in / create-account crest: no box behind it, so the page background shows through */
+.auth-logo { height: 96px; width: auto; background: transparent; border: 0; box-shadow: none; }
+
+/* Cards and surfaces */
+.card { border-color: #ececec; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+.card:hover { box-shadow: 0 3px 10px rgba(0, 0, 0, .07); }
+.list-group-item-action:hover { background: var(--sa-maroon-tint); }
+.table > thead { --bs-table-color: var(--sa-maroon); }
+.alert-info { --bs-alert-bg: var(--sa-gold-tint); --bs-alert-border-color: color-mix(in srgb, var(--sa-gold) 35%, #fff); --bs-alert-color: #5c3d00; }
+
 /* Layout */
 .chat-layout { padding: 0; height: calc(100vh - 57px); display: flex; flex-direction: column; }
 .chat-layout > .row { flex: 1; min-height: 0; }
 .chat-sidebar, .chat-main { min-height: 0; height: 100%; }
+.chat-sidebar { background: #fff; }
+.chat-main { background: #fafafa; }
 .session-link {
-  display: block; padding: .4rem .6rem; border-radius: .375rem; font-size: .875rem;
+  display: block; padding: .45rem .7rem; border-radius: .375rem; font-size: .875rem;
   color: var(--bs-body-color); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border-left: 3px solid transparent; transition: background .15s, border-color .15s;
 }
-.session-link:hover { background: var(--bs-tertiary-bg); }
-.session-link.active { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
+.session-link:hover { background: var(--bs-tertiary-bg); border-left-color: var(--sa-gold); }
+.session-link.active { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); border-left-color: var(--sa-maroon); font-weight: 500; }
+#chat-form { box-shadow: 0 -2px 8px rgba(0, 0, 0, .03); }
+#chat-form .form-control { resize: none; }
+.example { border-radius: 999px; }
+.example:hover { background: var(--sa-maroon); border-color: var(--sa-maroon); color: #fff; }
 
 /* Messages */
 .msg { display: flex; margin-bottom: 1rem; }
 .msg-user { justify-content: flex-end; }
 .bubble {
   max-width: min(46rem, 92%); padding: .75rem 1rem; border-radius: .75rem;
-  border: 1px solid var(--bs-border-color); background: var(--bs-body-bg); line-height: 1.55;
+  border: 1px solid var(--bs-border-color); background: var(--bs-body-bg); line-height: 1.6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
 }
-.msg-user .bubble { background: var(--bs-primary); color: #fff; border-color: var(--bs-primary); white-space: pre-wrap; }
+.msg-assistant .bubble { border-left: 3px solid var(--sa-gold); border-top-left-radius: .25rem; }
+.msg-user .bubble {
+  background: var(--bs-primary); color: #fff; border-color: var(--bs-primary); white-space: pre-wrap;
+  border-top-right-radius: .25rem;
+}
 .bubble p:last-child, .bubble ul:last-child { margin-bottom: 0; }
 .typing { font-style: italic; }
 .cite-ref {
   display: inline-block; font-size: .7em; font-weight: 600; vertical-align: super; margin-left: .1rem;
-  padding: 0 .3rem; border-radius: .25rem; background: var(--bs-secondary-bg); text-decoration: none;
+  padding: 0 .3rem; border-radius: .25rem; background: var(--sa-gold-tint); color: var(--sa-maroon-dark);
+  text-decoration: none; border: 1px solid color-mix(in srgb, var(--sa-gold) 40%, #fff);
 }
+.cite-ref:hover { background: var(--sa-gold); color: #fff; }
 
 /* Citations */
 .citations { border-top: 1px solid var(--bs-border-color); padding-top: .5rem; }
 .citation { font-size: .85rem; margin-bottom: .25rem; }
 .citation summary { cursor: pointer; }
+.citation summary:hover .fw-medium { color: var(--sa-maroon); }
+.citation .badge.text-bg-secondary { background-color: var(--sa-maroon) !important; }
 .excerpt {
-  margin: .4rem 0 .4rem 1.75rem; padding-left: .75rem; border-left: 3px solid var(--bs-border-color);
+  margin: .4rem 0 .4rem 1.75rem; padding-left: .75rem; border-left: 3px solid var(--sa-gold);
   color: var(--bs-secondary-color); white-space: pre-wrap;
 }
 .web-results { border: 1px dashed var(--bs-warning); border-radius: .5rem; padding: .5rem .75rem; }
 
-/* Status badges */
+/* Status badges: keep green/red meaning for success/failure, brand colours elsewhere */
+.badge { font-weight: 500; }
 .status-ready { background: var(--bs-success); }
 .status-failed { background: var(--bs-danger); }
 .status-pending, .status-processing { background: var(--bs-secondary); }
@@ -42,8 +143,8 @@
 .ticket-resolved { background: var(--bs-success); }
 .ticket-closed { background: var(--bs-secondary); }
 
-.role-admin { background: var(--bs-danger); }
-.role-staff { background: var(--bs-primary); }
+.role-admin { background: var(--sa-navy); }
+.role-staff { background: var(--sa-maroon); }
 .role-user { background: var(--bs-secondary); }
 
 .reply { border-left: 3px solid var(--bs-border-color); padding-left: .75rem; }
