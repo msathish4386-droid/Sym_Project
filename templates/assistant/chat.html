@@ -54,4 +54,6 @@
   "webSearchEnabled": {{ web_search_enabled|yesno:"true,false" }}
 }</script>
 {% endblock %}
+{# The chat fills exactly one screen height (see .chat-layout), so it has no footer. #}
+{% block footer %}{% endblock %}
 {% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

@@ -83,6 +83,20 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 { color: var(--sa-maroon); font-weight: 600;
 /* Sign-in / create-account crest: no box behind it, so the page background shows through */
 .auth-logo { height: 96px; width: auto; background: transparent; border: 0; box-shadow: none; }
 
+/* Footer: mirrors suchitra.in (gold band #df9d13, maroon accent bars, #eaeaea copyright strip) */
+.site-footer { font-size: .875rem; color: #1e1e1e; }
+/* White footer bordered by the same edge as under the header (1px gold + 3px maroon) */
+.footer-main { background: #fff; border-top: 3px solid var(--sa-maroon); box-shadow: 0 -1px 0 var(--sa-gold); }
+.footer-heading { font-size: .95rem; font-weight: 600; color: var(--sa-maroon); margin: 0 0 .6rem; }
+.footer-label { font-weight: 500; }
+.footer-brand img { height: 120px; width: auto; display: block; }
+.site-footer .footer-brand a { text-decoration: none; }
+@media (max-width: 991.98px) { .footer-brand img { height: 88px; } }
+.site-footer a { color: var(--sa-maroon); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(161, 27, 34, .35); }
+.site-footer a:hover, .site-footer a:focus { color: var(--sa-maroon-dark); text-decoration-color: currentColor; }
+.footer-links li { margin-bottom: .2rem; }
+.footer-bottom { background: #eaeaea; color: #444; }
+
 /* Cards and surfaces */
 .card { border-color: #ececec; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
 .card:hover { box-shadow: 0 3px 10px rgba(0, 0, 0, .07); }

@@ -157,6 +157,12 @@ class ChatApiTests(IsolatedStorageTestCase):
     def test_chat_page_renders(self):
         self.assertEqual(self.client.get(reverse("assistant:chat")).status_code, 200)
 
+    def test_footer_on_normal_pages_but_not_full_height_chat(self):
+        self.assertNotContains(self.client.get(reverse("assistant:chat")), "site-footer")
+        page = self.client.get(reverse("support:list"))
+        self.assertContains(page, "site-footer")
+        self.assertContains(page, "admissions@suchitra.in")
+
 
 class ProviderSelectionTests(SimpleTestCase):
     def resolve(self, **overrides):
