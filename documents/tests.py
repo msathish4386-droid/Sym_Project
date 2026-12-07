@@ -38,6 +38,21 @@ class ProcessingTests(SimpleTestCase):
         lines = processing.clean_lines([(1, "Title\n12\n●​\nItem one\nSignature: ________\nDesignation: ____")])
         self.assertEqual([l.text for l in lines], ["Title", "- Item one"])
 
+    def test_nul_bullets_become_bullets_and_never_survive(self):
+        """The Purchase Policy's bullets extract as lone NUL bytes; PostgreSQL rejects NUL."""
+        lines = processing.clean_lines([(1, "Members:\n\x00\nChairman\n\x00\nPrincipal\nbad\x00text")])
+        self.assertEqual([l.text for l in lines], ["Members:", "- Chairman", "- Principal", "badtext"])
+
+    def test_transfer_sanitizer(self):
+        from .management.commands.transfer_to_database import sanitize_for_postgres
+
+        records = [{"fields": {"text": "Team:\n\x00\nChairman\n\x00\nHead", "n": 3, "tags": ["a\x00b"]}}]
+        cleaned, fixed = sanitize_for_postgres(records)
+        self.assertEqual(cleaned[0]["fields"]["text"], "Team:\n- Chairman\n- Head")
+        self.assertEqual(cleaned[0]["fields"]["tags"], ["ab"])
+        self.assertEqual(cleaned[0]["fields"]["n"], 3)
+        self.assertEqual(fixed, 2)
+
     def test_heading_detection(self):
         self.assertTrue(processing.is_heading("Attendance:", None))
         self.assertTrue(processing.is_heading("Paternity Leave", "The policy ends here."))
@@ -113,6 +128,59 @@ class IngestionTests(IsolatedStorageTestCase):
         document = self.ingest()
         document.delete()
         self.assertEqual(get_vector_store().count(), 0)
+
+
+class DatabaseVectorStoreTests(IsolatedStorageTestCase):
+    """The "database" backend must behave like the in-memory one, and survive a new process."""
+
+    def setUp(self):
+        super().setUp()
+        self.document = self.ingest()
+
+    def store(self, space="space-a"):
+        from .vectorstore import DatabaseVectorStore
+
+        return DatabaseVectorStore(space)
+
+    def test_upsert_query_delete(self):
+        store = self.store()
+        store.upsert(["chunk-1", "chunk-2"], [[1.0, 0.0], [0.0, 1.0]], self.document.pk)
+        self.assertEqual([m.id for m in store.query([0.9, 0.1], 2)], ["chunk-1", "chunk-2"])
+        self.assertAlmostEqual(store.query([1.0, 0.0], 1)[0].score, 1.0, places=5)
+        store.upsert(["chunk-1"], [[0.0, 1.0]], self.document.pk)  # re-upsert replaces, not duplicates
+        self.assertEqual(store.count(), 2)
+        store.delete_document(self.document.pk)
+        self.assertEqual(store.count(), 0)
+        self.assertEqual(store.query([1.0, 0.0], 3), [])
+
+    def test_new_instance_sees_saved_vectors(self):
+        """Like a server restart: a fresh store instance reads what an earlier one wrote."""
+        self.store().upsert(["chunk-9"], [[0.6, 0.8]], self.document.pk)
+        self.assertEqual(self.store().query([0.6, 0.8], 1)[0].id, "chunk-9")
+
+    def test_embedding_spaces_are_isolated(self):
+        self.store("space-a").upsert(["chunk-1"], [[1.0, 0.0]], self.document.pk)
+        self.assertEqual(self.store("space-b").query([1.0, 0.0], 5), [])
+
+    def test_deleting_document_removes_its_vectors(self):
+        from .models import VectorEntry
+
+        self.store().upsert(["chunk-1"], [[1.0, 0.0]], self.document.pk)
+        self.document.delete()
+        self.assertFalse(VectorEntry.objects.exists())
+
+    def test_full_pipeline_on_database_backend(self):
+        from assistant import rag
+
+        from . import vectorstore
+
+        with override_settings(VECTOR_STORE_BACKEND="database"):
+            vectorstore.get_vector_store.cache_clear()
+            document = services.process_document(self.document.pk)
+            self.assertEqual(document.status, Document.Status.READY)
+            hits = rag.retrieve("non-vegetarian food lunch")
+            self.assertEqual(hits[0].chunk.policy_title, "Food and Hygiene Policy")
+        vectorstore.get_vector_store.cache_clear()
 
 
 class DocumentViewTests(IsolatedStorageTestCase):

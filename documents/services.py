@@ -119,6 +119,20 @@ def process_document(document_id: int) -> Document:
     return document
 
 
+def embed_existing_chunks(document: Document, store, llm, using: str = "default", batch: int = 64) -> int:
+    """(Re)build a document's vectors from its existing chunks, without re-chunking.
+
+    Chunk ids stay the same, so citations saved in old chat messages remain valid.
+    """
+    chunks = list(DocumentChunk.objects.using(using).filter(document_id=document.pk).order_by("index"))
+    store.delete_document(document.pk)
+    for start in range(0, len(chunks), batch):
+        part = chunks[start : start + batch]
+        store.upsert([c.vector_id for c in part], llm.embed([c.embedding_text for c in part]), document.pk)
+    Document.objects.using(using).filter(pk=document.pk).update(embedding_model=llm.embedding_signature)
+    return len(chunks)
+
+
 def _fail(document: Document, message: str, store) -> Document:
     try:
         if store is not None:

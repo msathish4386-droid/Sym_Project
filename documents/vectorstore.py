@@ -120,14 +120,88 @@ class InMemoryVectorStore(VectorStore):
         return len(self._items)
 
 
+class DatabaseVectorStore(VectorStore):
+    """Embeddings stored in the main database (VectorEntry), searched in memory with numpy.
+
+    For hosts without a persistent disk: everything lives in PostgreSQL, so restarts lose
+    nothing. Exact cosine search over a few thousand vectors takes milliseconds. The cache
+    is rebuilt whenever the table changes (checked with a cheap count/max query), so writes
+    made by another process are picked up on the next search.
+    """
+
+    def __init__(self, space: str, using: str = "default"):
+        self.space = space
+        self.using = using
+        self._cache_key = None
+        self._ids: list[str] = []
+        self._matrix = None
+
+    def _rows(self):
+        from .models import VectorEntry
+
+        return VectorEntry.objects.using(self.using).filter(space=self.space)
+
+    def upsert(self, ids, embeddings, document_id):
+        from .models import VectorEntry
+
+        ids = list(ids)
+        self._rows().filter(vector_id__in=ids).delete()
+        VectorEntry.objects.using(self.using).bulk_create(
+            [VectorEntry(space=self.space, vector_id=vid, document_id=int(document_id), embedding=[float(x) for x in emb])
+             for vid, emb in zip(ids, embeddings)],
+            batch_size=200,
+        )
+        self._cache_key = None
+
+    def _load(self):
+        import numpy as np
+        from django.db.models import Count, Max
+
+        stats = self._rows().aggregate(n=Count("pk"), last=Max("pk"))
+        key = (stats["n"], stats["last"])
+        if key != self._cache_key:
+            rows = list(self._rows().values_list("vector_id", "embedding"))
+            self._ids = [vid for vid, _ in rows]
+            if rows:
+                matrix = np.asarray([emb for _, emb in rows], dtype=np.float32)
+                norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+                norms[norms == 0] = 1.0
+                self._matrix = matrix / norms
+            else:
+                self._matrix = None
+            self._cache_key = key
+
+    def query(self, embedding, top_k):
+        import numpy as np
+
+        self._load()
+        if self._matrix is None or not self._ids:
+            return []
+        query = np.asarray(embedding, dtype=np.float32)
+        query /= (np.linalg.norm(query) or 1.0)
+        scores = self._matrix @ query
+        best = np.argsort(-scores)[:top_k]
+        return [VectorMatch(id=self._ids[i], score=float(scores[i])) for i in best]
+
+    def delete_document(self, document_id):
+        self._rows().filter(document_id=int(document_id)).delete()
+        self._cache_key = None
+
+    def count(self):
+        return self._rows().count()
+
+
 @lru_cache(maxsize=1)
 def get_vector_store() -> VectorStore:
     backend = settings.VECTOR_STORE_BACKEND
-    if backend == "chroma":
+    if backend in {"chroma", "database"}:
         from assistant.llm import get_llm
 
-        name = collection_name_for(settings.CHROMA_COLLECTION, get_llm().embedding_signature)
+        signature = get_llm().embedding_signature
+        if backend == "database":
+            return DatabaseVectorStore(signature)
+        name = collection_name_for(settings.CHROMA_COLLECTION, signature)
         return ChromaVectorStore(settings.CHROMA_DIR, name, base_name=settings.CHROMA_COLLECTION)
     if backend == "memory":
         return InMemoryVectorStore()
-    raise ImproperlyConfigured(f"Unknown VECTOR_STORE_BACKEND: {backend!r}")
+    raise ImproperlyConfigured(f"Unknown VECTOR_STORE_BACKEND: {backend!r} (use chroma, database or memory)")

@@ -128,8 +128,10 @@ def _extract_docx(data: bytes) -> ExtractionResult:
 
 # --- Cleaning ------------------------------------------------------------------
 
-_INVISIBLE = re.compile(r"[​‌‍﻿­]")
-_BULLET_ONLY = re.compile(r"^[●○■•▪◦\-–*]$")
+_INVISIBLE = re.compile(r"[​‌‍﻿­\x01-\x08\x0b\x0c\x0e-\x1f]")
+# Some PDF fonts draw bullets with a glyph that extracts as NUL (\x00); treat it as a bullet.
+# (PostgreSQL also refuses to store NUL in text, so it must never reach the database.)
+_BULLET_ONLY = re.compile(r"^[●○■•▪◦\-–*\x00]$")
 _BULLET_PREFIX = re.compile(r"^[●○■•▪◦]\s*")
 _PAGE_NUMBER = re.compile(r"^\d{1,4}$")
 _BOILERPLATE = re.compile(
@@ -152,6 +154,9 @@ def clean_lines(pages: list[tuple[int | None, str]]) -> list[Line]:
             if _BULLET_PREFIX.match(text):
                 text = _BULLET_PREFIX.sub("", text)
                 pending_bullet = True
+            text = text.replace("\x00", "")  # any NUL not on its own line
+            if not text:
+                continue
             if pending_bullet:
                 text = f"- {text}"
                 pending_bullet = False

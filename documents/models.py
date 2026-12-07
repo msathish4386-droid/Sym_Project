@@ -122,6 +122,24 @@ class DocumentChunk(models.Model):
         }
 
 
+class VectorEntry(models.Model):
+    """One embedding, for the "database" vector-store backend (used when the app runs on
+    PostgreSQL without a persistent disk). `space` is the embedding model's signature:
+    vectors from different models are never compared."""
+
+    space = models.CharField(max_length=100)
+    vector_id = models.CharField(max_length=64)
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="vectors")
+    embedding = models.JSONField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["space", "vector_id"], name="unique_vector_per_space")]
+        indexes = [models.Index(fields=["space"])]
+
+    def __str__(self) -> str:
+        return f"{self.space}:{self.vector_id}"
+
+
 @receiver(post_delete, sender=Document)
 def _cleanup_document(sender, instance: Document, **kwargs) -> None:
     """Keep file storage and the vector store consistent however a document is deleted."""

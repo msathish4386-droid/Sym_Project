@@ -103,8 +103,14 @@ DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
+        conn_health_checks=True,  # hosted Postgres (Neon, Supabase) closes idle connections
     )
 }
+# Only for `manage.py transfer_to_database`: the database your data is copied INTO.
+# Never used by the running app, and never added during tests.
+TRANSFER_TARGET_DATABASE_URL = env("TRANSFER_TARGET_DATABASE_URL")
+if TRANSFER_TARGET_DATABASE_URL and not TESTING:
+    DATABASES["target"] = dj_database_url.parse(TRANSFER_TARGET_DATABASE_URL, conn_max_age=0)
 
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
@@ -162,6 +168,7 @@ RAG = {
     "MAX_QUESTION_CHARS": env_int("RAG_MAX_QUESTION_CHARS", 1000),
     "HISTORY_MESSAGES": env_int("RAG_HISTORY_MESSAGES", 4),
 }
+# chroma = files in CHROMA_DIR (local default) | database = inside DATABASE_URL (hosts with no disk)
 VECTOR_STORE_BACKEND = "memory" if TESTING else env("VECTOR_STORE_BACKEND", "chroma")
 CHROMA_DIR = Path(env("CHROMA_DIR", str(BASE_DIR / "chroma_data")))
 CHROMA_COLLECTION = env("CHROMA_COLLECTION", "policy_chunks")
