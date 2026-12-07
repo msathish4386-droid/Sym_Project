@@ -18,7 +18,7 @@
       "Student Absenteeism and Work Completion Policy / Absenteeism of More Than Two Days; Communication P vec=0.48869913816452026",
       "Code of Conduct for All Staff Members / Administrative Duties; Obtain permission from the  vec=0.4071192145347595"
     ],
-    "latency_ms": 812,
+    "latency_ms": 813,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -32,7 +32,7 @@
     "expected_status": "answered",
     "expected_answer": "Non-vegetarian food is not served to children during lunch or snacks.",
     "status": "answered",
-    "answer": "Non‑vegetarian food is not served to children during lunch or snacks.[1]",
+    "answer": "Non-vegetarian food is not served to children during lunch or snacks.[1]",
     "cited_policies": [
       "Food and Hygiene Policy / Policy for Serving Non-Vegetarian Food; Food Allergies; Supply Chain Management; … (pp. 36–37)"
     ],
@@ -44,7 +44,7 @@
       "Food and Hygiene Policy / Kitchen Facility; The Food Committee; Snack and Lu vec=0.5040634274482727",
       "Food and Hygiene Policy / FAQs; Outside Food Policy; Mealtime Guests; … vec=0.5789896845817566"
     ],
-    "latency_ms": 827,
+    "latency_ms": 500,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -70,7 +70,7 @@
       "Policy for Transport Safety – Buses and Drivers / Feedback will be categorised under the following h vec=0.4269835948944092",
       "Faculty Appointment Punctuality Policy / Issue of Late Arrival; Advance Notification for De vec=0.3889693021774292"
     ],
-    "latency_ms": 891,
+    "latency_ms": 514,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -96,7 +96,7 @@
       "Employee Leave Policy / Objective; Purpose; Eligibility vec=0.4937390089035034",
       "Employee Benefit Scheme / Objective; Eligibility; Policy Details; … vec=0.47545355558395386"
     ],
-    "latency_ms": 718,
+    "latency_ms": 485,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -110,7 +110,7 @@
     "expected_status": "answered",
     "expected_answer": "The teacher will not reschedule the meeting until the next scheduled PMI (if they inform in advance, the teacher makes time later).",
     "status": "answered",
-    "answer": "If parents miss a scheduled Parent‑Teacher Meeting and do not inform the teacher in advance, the teacher will not reschedule the meeting until the next official PMI. Additionally, if a parent is more than 15 minutes late without notice, the teacher proceeds with other tasks and also waits until the next scheduled PMI to meet them again. [1][2]",
+    "answer": "If parents miss a scheduled parent‑teacher meeting and do not inform the teacher in advance, the teacher will not arrange a make‑up meeting until the next regular PMI. Additionally, if a parent is more than 15 minutes late without notice, the teacher proceeds with other tasks and also waits until the next official PMI to reschedule. [1][2]",
     "cited_policies": [
       "Parent-Teacher Meeting (PMI) Attendance Policy / Issue of Non-Attendance; Policy on Non-Attendance Without Notice (p. 45)",
       "Parent-Teacher Meeting (PMI) Attendance Policy / Policy on Informing in Advance; Follow-Up Communication; Teacher's Time Management Protocol (p. 45)"
@@ -123,7 +123,7 @@
       "Faculty Appointment Punctuality Policy / Meeting Rescheduling Protocol; Document Details; V vec=0.5117249488830566",
       "Student Code of Conduct / First Incident; Repeated Behavior (2nd Incident);  vec=0.46341395378112793"
     ],
-    "latency_ms": 812,
+    "latency_ms": 625,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -137,7 +137,7 @@
     "expected_status": "answered",
     "expected_answer": "Absence of more than two days: the school sends the student's books home with a diary note; parents ensure the missed work is completed and books are returned intact within the teacher's deadline; an SMS/email reminder is sent and the teacher follows up. (The work-completion rule for 2 days or less does not apply.)",
     "status": "answered",
-    "answer": "- For an absence longer than two days (e.g., a week), the school sends the student’s books home with a diary note. Parents must ensure the child completes the missed work and returns the books intact within the teacher‑specified deadline. \n- An SMS or email reminder is sent to parents about the return of books and the work deadline. \n- Teachers coordinate with parents and students, follow up on missed lessons, and may conduct periodic check‑ins after the books are returned. [1][2]",
+    "answer": "- For an absence of more than two days (e.g., a week), the school sends the student’s books home with a diary note. Parents must ensure the child completes the missed work and returns the books intact within the teacher‑specified deadline. An SMS or email reminder is sent to parents about the return and deadline. Teachers coordinate with parents and students, follow up on missed lessons, and may conduct periodic check‑ins after the books are returned. [1][2]",
     "cited_policies": [
       "Student Absenteeism and Work Completion Policy / Absenteeism of More Than Two Days; Communication Protocol (p. 43)",
       "Student Absenteeism and Work Completion Policy / Teacher’s Role; Document Details; Version History (p. 43)"
@@ -150,7 +150,7 @@
       "Compensatory Off Policy / Scope; Eligibility; Calculation of Compensatory Of vec=0.4355236291885376",
       "Student Code of Conduct / Attendance; Punctuality; Half-Day Leave vec=0.5730843544006348"
     ],
-    "latency_ms": 7077,
+    "latency_ms": 10875,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -164,7 +164,7 @@
     "expected_status": "answered",
     "expected_answer": "Yes, for cyberbullying: the adopted Student Acceptable ICT Use Agreement lists cyberbullying as a major offence that 'may result in expulsion' (p. 20). For bullying in general, the adopted Code of Conduct only goes up to major disciplinary action/stand-down (3-10 days); expulsion for repeated bullying appears only in a *suggested* addition, which is not adopted policy, and the answer must say so. (Expected answer corrected after the first run: I had originally missed the ICT agreement clause; the system found it.)",
     "status": "answered",
-    "answer": "Yes, a student can be expelled for bullying under the school’s ICT Use Agreement: cyberbullying is listed as a major offence that may result in expulsion (or at least a suspension of ≥3 days that can lead to expulsion for severe cases) [1]. The Student Code of Conduct itself does not list expulsion as a standard penalty for bullying; the only explicit severe penalties are reprimand and stand‑down (3‑10 days) [2]. Note that the proposed disciplinary measures in S2 and S3 that mention expulsion are marked as SUGGESTED ADDITION and are not adopted policy.",
+    "answer": "Yes, a student can be expelled for bullying under the school’s ICT Use Agreement: cyberbullying is listed as a major offence that may result in expulsion (or at least a suspension of ≥3 days that can lead to expulsion for severe cases) [1]. The Student Code of Conduct itself does not list expulsion as a standard penalty for bullying; the only explicit severe penalties are reprimand and stand‑down (3–10 days) [2]. Note that the proposed disciplinary measures in S2 and S3 that mention expulsion are marked as SUGGESTED ADDITION and are not adopted policy.",
     "cited_policies": [
       "Student Acceptable ICT Use Agreement / Major Offences; Minor Offences (p. 20)",
       "Student Code of Conduct / Major; Explicit Consequences for Severe Bullying (p. 7)",
@@ -178,7 +178,7 @@
       "Student Acceptable ICT Use Agreement / Major Offences; Minor Offences vec=0.5671073198318481",
       "Student Acceptable ICT Use Agreement / For my own personal safety vec=None"
     ],
-    "latency_ms": 13202,
+    "latency_ms": 13108,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -192,7 +192,7 @@
     "expected_status": "answered",
     "expected_answer": "26 weeks (6 months) with full salary, of which up to 8 weeks can be taken before the expected delivery date. Careful-reading point: the Maternity Policy is marked 'yet to approve' by the School Core Team.",
     "status": "answered",
-    "answer": "A confirmed female teacher is entitled to 6 months (26 weeks) of maternity leave for her first child [ S3 ] (the policy is marked as NOT YET APPROVED).",
+    "answer": "A confirmed female teacher is entitled to 6 months (26 weeks) of maternity leave for her first child (and also for the second child) [1]. Note: this policy is marked as NOT YET APPROVED.",
     "cited_policies": [
       "Maternity Policy / Leave Duration; Pay During Leave; Notification (pp. 76–77)"
     ],
@@ -204,7 +204,7 @@
       "Intern/Contract Staff Policy / On the day of joining, contract staff must submit  vec=0.4184597134590149",
       "Employee Leave Policy / Other Leaves for Administrative Staff; Study Leave vec=0.40496015548706055"
     ],
-    "latency_ms": 13219,
+    "latency_ms": 13812,
     "status_ok": true,
     "citation_ok": true,
     "facts_ok": true,
@@ -228,7 +228,7 @@
       "Employee Referral Program Policy / Teachers Referring New Teaching Staff or New Admis vec=0.3323906660079956",
       "Student Acceptable ICT Use Agreement / Name of Student; Document Details; Version History vec=None"
     ],
-    "latency_ms": 9827,
+    "latency_ms": 8812,
     "status_ok": true,
     "citation_ok": null,
     "facts_ok": null,
@@ -252,7 +252,7 @@
       "Student Code of Conduct / Common vec=0.3392203450202942",
       "Child Safety Norms and Guidelines for Third-Party Vendors and Workers / Evidences are collected vec=None"
     ],
-    "latency_ms": 8702,
+    "latency_ms": 8891,
     "status_ok": true,
     "citation_ok": null,
     "facts_ok": null,

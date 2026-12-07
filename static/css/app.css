@@ -58,6 +58,14 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 { color: var(--sa-maroon); font-weight: 600;
   border-color: color-mix(in srgb, var(--sa-maroon) 50%, #fff);
   box-shadow: 0 0 0 .2rem rgba(161, 27, 34, .18);
 }
+/* Show/hide password eye button (static/js/password-toggle.js) */
+.password-toggle {
+  --bs-btn-color: #6c757d; --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--sa-maroon); --bs-btn-hover-bg: var(--sa-maroon-tint); --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-color: var(--sa-maroon); --bs-btn-active-bg: var(--sa-maroon-tint); --bs-btn-active-border-color: var(--bs-border-color);
+  display: flex; align-items: center; padding-inline: .75rem;
+}
+.password-group .form-control:focus { z-index: 3; }
 .form-check-input:checked { background-color: var(--sa-maroon); border-color: var(--sa-maroon); }
 
 /* Header: white bar with the maroon + gold accent rule used across the site */

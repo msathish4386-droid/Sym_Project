@@ -3,7 +3,8 @@ import logging
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
 from rest_framework import status
 from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.response import Response
@@ -28,7 +29,14 @@ class ToolsThrottle(UserRateThrottle):
 @login_required
 def chat(request, session_id=None):
     sessions = request.user.chat_sessions.all()[:50]
-    active = get_object_or_404(ChatSession, pk=session_id, user=request.user) if session_id else None
+    active = None
+    if session_id:
+        active = ChatSession.objects.filter(pk=session_id, user=request.user).first()
+        if active is None:
+            # Typically a link from another account in the same browser, or a deleted chat.
+            # Same message for "missing" and "not yours", so other users' chats can't be probed.
+            messages.info(request, "That conversation isn't available in your account, so a new one has been started.")
+            return redirect("assistant:chat")
     return render(
         request,
         "assistant/chat.html",

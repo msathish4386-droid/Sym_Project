@@ -131,7 +131,11 @@ class ChatApiTests(IsolatedStorageTestCase):
         session = ChatSession.objects.create(user=self.other)
         self.assertEqual(self.ask(question="hello policy", session_id=session.pk).status_code, 404)
         self.assertEqual(self.client.get(reverse("assistant:api-session", args=[session.pk])).status_code, 404)
-        self.assertEqual(self.client.get(reverse("assistant:session", args=[session.pk])).status_code, 404)
+        response = self.client.get(reverse("assistant:session", args=[session.pk]), follow=True)
+        self.assertRedirects(response, reverse("assistant:chat"))
+        self.assertContains(response, "isn&#x27;t available in your account")
+        missing = self.client.get(reverse("assistant:session", args=[99999]), follow=True)
+        self.assertEqual(list(missing.context["messages"])[0].message, list(response.context["messages"])[0].message)
 
     def test_feedback(self):
         message_id = self.ask(question="Is non-vegetarian food served at lunch?").json()["message"]["id"]
