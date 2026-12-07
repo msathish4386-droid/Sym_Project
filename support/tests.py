@@ -92,6 +92,14 @@ class TicketTests(TestCase):
         self.client.post(reverse("support:delete", args=[ticket.pk]))
         self.assertFalse(Ticket.objects.exists())
 
+    def test_ticket_numbers_are_not_shown(self):
+        self.create_ticket()
+        ticket = Ticket.objects.get()
+        for url in (reverse("support:list"), reverse("support:detail", args=[ticket.pk])):
+            page = self.client.get(url)
+            self.assertContains(page, "Fees?")
+            self.assertNotContains(page, f"#{ticket.pk} ")
+
     def test_closed_ticket_rejects_replies(self):
         self.create_ticket()
         ticket = Ticket.objects.get()

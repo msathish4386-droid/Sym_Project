@@ -59,7 +59,7 @@ def ticket_create(request):
         ticket.related_message = related
         ticket.save()
         notifications.ticket_created(request, ticket)
-        messages.success(request, f"Ticket #{ticket.pk} created. Staff will reply here and by email.")
+        messages.success(request, "Ticket created. Staff will reply here and by email.")
         return redirect("support:detail", pk=ticket.pk)
     return render(request, "support/create.html", {"form": form, "related": related})
 
@@ -146,5 +146,5 @@ def ticket_delete(request, pk):
     ticket = get_object_or_404(Ticket, pk=pk)
     audit(request.user, "ticket.delete", ticket.user, ticket=ticket.pk, subject=ticket.subject)
     ticket.delete()
-    messages.success(request, f"Ticket #{pk} deleted.")
+    messages.success(request, f"Ticket “{ticket.subject}” deleted.")
     return redirect("support:queue")

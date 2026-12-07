@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Ticket #{{ ticket.pk }}{% endblock %}
+{% block title %}{{ ticket.subject|truncatechars:60 }}{% endblock %}
 {% block content %}
 <div class="row g-4">
   <div class="col-lg-8">
     <div class="d-flex align-items-center gap-2 mb-1">
-      <h1 class="h4 mb-0">#{{ ticket.pk }} {{ ticket.subject }}</h1>
+      <h1 class="h4 mb-0">{{ ticket.subject }}</h1>
       <span class="badge ticket-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
     </div>
     <p class="small text-body-secondary">Raised by {{ ticket.user.get_full_name|default:ticket.user.username }} {{ ticket.created_at|timesince }} ago</p>
@@ -62,7 +62,7 @@
     {% endif %}
     {% if user.is_admin_role %}
     <form method="post" action="{% url 'support:delete' ticket.pk %}"
-          onsubmit="return confirm('Delete ticket #{{ ticket.pk }} and all its replies? This cannot be undone.');">
+          onsubmit="return confirm('Delete this ticket and all its replies? This cannot be undone.');">
       {% csrf_token %}
       <button class="btn btn-outline-danger btn-sm" type="submit">Delete ticket</button>
     </form>
