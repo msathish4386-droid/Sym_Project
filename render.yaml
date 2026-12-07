@@ -1,0 +1,42 @@
+# Render Blueprint: one Docker web service with a persistent disk for the existing data.
+# Render dashboard -> New -> Blueprint -> pick this repository. Then follow DEPLOY_RENDER.md.
+services:
+  - type: web
+    name: suchitra-ai
+    runtime: docker
+    plan: starter            # persistent disks need a paid plan (~US$7/month)
+    region: singapore        # closest Render region to Hyderabad
+    healthCheckPath: /health/
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      # Data lives on the persistent disk, not in the image.
+      - key: DATA_DIR
+        value: /data
+      - key: DATABASE_URL
+        value: sqlite:////data/db.sqlite3
+      - key: CHROMA_DIR
+        value: /data/chroma_data
+      - key: MEDIA_ROOT
+        value: /data/media
+      # Production settings. Render serves HTTPS and sets RENDER_EXTERNAL_HOSTNAME,
+      # which settings.py adds to ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS.
+      - key: DEBUG
+        value: "false"
+      - key: USE_HTTPS
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      # Models (same setup that scored 10/10 on the eval).
+      - key: LLM_PROVIDER
+        value: groq
+      - key: EMBEDDING_PROVIDER
+        value: local
+      - key: GROQ_CHAT_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false          # you paste this in the Render dashboard; never committed
+      - key: TIME_ZONE
+        value: Asia/Kolkata

@@ -6,5 +6,6 @@ db.sqlite3
 media/
 chroma_data/
 staticfiles/
+suchitra-data.tar.gz
 .vscode/
 .idea/

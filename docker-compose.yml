@@ -1,0 +1,27 @@
+# Runs the app against your EXISTING data, unchanged:
+#   ./db.sqlite3   users, chats, tickets, audit log
+#   ./chroma_data  search index
+#   ./media        uploaded documents
+# They are bind-mounted (shared with the host), not copied. No migrations run on start.
+#
+#   docker compose up -d --build      start      -> http://localhost:8000
+#   docker compose logs -f web        logs
+#   docker compose down               stop (your data stays on disk)
+services:
+  web:
+    build: .
+    image: suchitra-ai:latest
+    env_file: .env                    # API keys and SECRET_KEY; the values below override it
+    environment:
+      DEBUG: "false"
+      USE_HTTPS: "false"              # plain http on localhost; set "true" behind an HTTPS proxy
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      CSRF_TRUSTED_ORIGINS: "http://localhost:8000,http://127.0.0.1:8000"
+      DOCUMENT_PROCESSING_ASYNC: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./db.sqlite3:/app/db.sqlite3
+      - ./chroma_data:/app/chroma_data
+      - ./media:/app/media
+    restart: unless-stopped
