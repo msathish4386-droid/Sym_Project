@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <h1 class="h6 mb-3">Upload a policy document</h1>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <button class="btn btn-primary w-100" type="submit">Upload and index</button>
+      </form>
+      <p class="form-text small mt-3 mb-0">PDF, Word, text or Markdown. Indexing runs in the background; this page refreshes while it does.</p>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <h2 class="h6 mb-3">Indexed documents</h2>
+    {% if documents %}
+    <div class="table-responsive">
+      <table class="table align-middle small">
+        <thead><tr><th>Title</th><th>Status</th><th>Pages</th><th>Chunks</th><th>Visible to</th><th></th></tr></thead>
+        <tbody>
+        {% for doc in documents %}
+          <tr>
+            <td><div class="fw-medium">{{ doc.title }}</div><div class="text-body-secondary">{{ doc.original_name }} · {{ doc.file_size|filesizeformat }}</div></td>
+            <td>
+              <span class="badge status-{{ doc.status }}" {% if doc.status == 'pending' or doc.status == 'processing' %}data-busy{% endif %}>{{ doc.get_status_display }}</span>
+              {% if doc.error_message %}<div class="text-danger mt-1">{{ doc.error_message }}</div>{% endif %}
+            </td>
+            <td>{{ doc.page_count|default:"–" }}</td>
+            <td>{{ doc.chunk_count }}</td>
+            <td>{{ doc.get_visibility_display }}</td>
+            <td class="text-end text-nowrap">
+              <form method="post" action="{% url 'documents:reprocess' doc.pk %}" class="d-inline">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Re-index</button>
+              </form>
+              <form method="post" action="{% url 'documents:delete' doc.pk %}" class="d-inline"
+                    onsubmit="return confirm('Delete this document and its index? This cannot be undone.');">{% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="text-body-secondary">No documents yet. Upload the policy booklet to get started.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Refresh while any document is still being indexed.
+  if (document.querySelector("[data-busy]")) setTimeout(() => window.location.reload(), 4000);
+</script>
+{% endblock %}

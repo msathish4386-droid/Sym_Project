@@ -1,0 +1,115 @@
+import logging
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.shortcuts import get_object_or_404, render
+from rest_framework import status
+from rest_framework.decorators import api_view, throttle_classes
+from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
+
+from documents.models import Document
+
+from . import rag, tools
+from .models import ChatMessage, ChatSession
+
+logger = logging.getLogger("suchitra")
+
+
+class ChatThrottle(UserRateThrottle):
+    scope = "chat"  # rate from REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["chat"], keyed per user
+
+
+class ToolsThrottle(UserRateThrottle):
+    scope = "tools"
+
+
+@login_required
+def chat(request, session_id=None):
+    sessions = request.user.chat_sessions.all()[:50]
+    active = get_object_or_404(ChatSession, pk=session_id, user=request.user) if session_id else None
+    return render(
+        request,
+        "assistant/chat.html",
+        {
+            "sessions": sessions,
+            "active": active,
+            "messages_json": [m.as_dict() for m in active.messages.all()] if active else [],
+            "has_documents": Document.objects.filter(
+                status=Document.Status.READY, visibility__in=Document.allowed_visibilities(request.user)
+            ).exists(),
+            "web_search_enabled": tools.web_search_enabled(),
+            "max_question_chars": settings.RAG["MAX_QUESTION_CHARS"],
+        },
+    )
+
+
+@api_view(["POST"])
+@throttle_classes([ChatThrottle])
+def ask(request):
+    question = request.data.get("question")
+    session_id = request.data.get("session_id")
+    try:
+        question = rag.validate_question(question)
+    except rag.InvalidQuestion as exc:
+        return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+    if session_id:
+        session = ChatSession.objects.filter(pk=session_id, user=request.user).first()
+        if session is None:
+            return Response({"error": "Conversation not found."}, status=status.HTTP_404_NOT_FOUND)
+    else:
+        session = ChatSession.objects.create(user=request.user, title=question[:80])
+
+    history = session.history(settings.RAG["HISTORY_MESSAGES"])
+    answer = rag.answer_question(question, user=request.user, history=history)
+
+    with transaction.atomic():
+        ChatMessage.objects.create(session=session, role=ChatMessage.Role.USER, content=question)
+        reply = ChatMessage.objects.create(
+            session=session,
+            role=ChatMessage.Role.ASSISTANT,
+            content=answer.text,
+            status=answer.status,
+            citations=answer.citations,
+            latency_ms=answer.latency_ms,
+        )
+        session.save(update_fields=["updated_at"])
+    logger.info("chat user=%s status=%s latency_ms=%s", request.user.pk, answer.status, answer.latency_ms)
+    return Response({"session_id": session.pk, "session_title": session.title, "message": reply.as_dict()})
+
+
+@api_view(["GET", "DELETE"])
+def session_detail(request, session_id):
+    session = get_object_or_404(ChatSession, pk=session_id, user=request.user)
+    if request.method == "DELETE":
+        session.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    return Response({"id": session.pk, "title": session.title, "messages": [m.as_dict() for m in session.messages.all()]})
+
+
+@api_view(["POST"])
+def feedback(request, message_id):
+    message = get_object_or_404(
+        ChatMessage, pk=message_id, session__user=request.user, role=ChatMessage.Role.ASSISTANT
+    )
+    value = request.data.get("feedback", "")
+    if value not in {"", *ChatMessage.Feedback.values}:
+        return Response({"error": "Invalid feedback."}, status=status.HTTP_400_BAD_REQUEST)
+    message.feedback = value
+    message.save(update_fields=["feedback"])
+    return Response({"id": message.pk, "feedback": message.feedback})
+
+
+@api_view(["POST"])
+@throttle_classes([ToolsThrottle])
+def web_search(request):
+    try:
+        query = rag.validate_question(request.data.get("query"))
+        results = tools.web_search(query)
+    except rag.InvalidQuestion as exc:
+        return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+    except tools.ToolError as exc:
+        return Response({"error": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    return Response({"results": results, "disclaimer": "These web results are not from the school's policy documents."})

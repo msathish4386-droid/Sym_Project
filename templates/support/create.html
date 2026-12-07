@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New ticket{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h4 mb-3">Ask school staff</h1>
+    {% if related %}
+    <div class="card mb-3"><div class="card-body small">
+      <div class="fw-semibold mb-1">The assistant's answer (attached to this ticket)</div>
+      <div class="text-body-secondary" style="white-space: pre-wrap">{{ related.content }}</div>
+    </div></div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if related %}<input type="hidden" name="message" value="{{ related.pk }}">{% endif %}
+      {% include "includes/form_fields.html" %}
+      <button class="btn btn-primary" type="submit">Submit ticket</button>
+      <a class="btn btn-link" href="{% url 'support:list' %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

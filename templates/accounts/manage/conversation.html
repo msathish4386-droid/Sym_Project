@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Conversation{% endblock %}
+{% block content %}
+<p class="small mb-2"><a href="{% url 'accounts:manage-user' session.user_id %}">← {{ session.user.username }}</a></p>
+<h1 class="h5 mb-1">{{ session.title }}</h1>
+<p class="small text-body-secondary">Read-only transcript · {{ session.created_at|date:"j M Y H:i" }} · this view is recorded in the audit log</p>
+
+{% for m in chat_messages %}
+<div class="msg msg-{{ m.role }}">
+  <div class="bubble">
+    {% if m.role == 'assistant' and m.status and m.status != 'answered' %}<div class="badge text-bg-warning mb-2">{{ m.status }}</div>{% endif %}
+    <div style="white-space: pre-wrap">{{ m.content }}</div>
+    {% if m.citations %}
+    <div class="citations mt-2 small">
+      {% for c in m.citations %}<div>[{{ c.ref }}] {{ c.policy_title }}{% if c.policy_number %} · {{ c.policy_number }}{% endif %}{% if c.pages %} · {{ c.pages }}{% endif %}</div>{% endfor %}
+    </div>
+    {% endif %}
+    {% if m.feedback %}<div class="small text-body-secondary mt-1">User feedback: {{ m.get_feedback_display }}</div>{% endif %}
+  </div>
+</div>
+{% empty %}
+<p class="text-body-secondary">This conversation has no messages.</p>
+{% endfor %}
+{% endblock %}

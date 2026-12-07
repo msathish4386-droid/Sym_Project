@@ -1,0 +1,92 @@
+[
+  {
+    "id": "Q1",
+    "difficulty": "easy",
+    "question": "What is the minimum attendance a student needs to maintain?",
+    "expected_status": "answered",
+    "expected_answer": "85% attendance is compulsory; below 85%, promotion to the next class will be under consideration.",
+    "expected_policies": ["Student Code of Conduct"],
+    "must_include": [["85\\s?%", "85 per ?cent"]]
+  },
+  {
+    "id": "Q2",
+    "difficulty": "easy",
+    "question": "What's the school's policy on non-vegetarian food?",
+    "expected_status": "answered",
+    "expected_answer": "Non-vegetarian food is not served to children during lunch or snacks.",
+    "expected_policies": ["Food and Hygiene Policy"],
+    "must_include": [["not served", "isn't served", "is not served", "does not serve", "doesn't serve", "no non-vegetarian", "not provided"]]
+  },
+  {
+    "id": "Q3",
+    "difficulty": "easy",
+    "question": "How long will the school bus driver wait at the pick-up point?",
+    "expected_status": "answered",
+    "expected_answer": "Only 3 minutes; students must be at the pick-up point at the appointed time.",
+    "expected_policies": ["Student Code of Conduct", "Policy for Transport Safety – Buses and Drivers"],
+    "must_include": [["\\b3 minutes", "three minutes"]]
+  },
+  {
+    "id": "Q4",
+    "difficulty": "easy",
+    "question": "How many casual leaves are confirmed teaching staff entitled to in a year?",
+    "expected_status": "answered",
+    "expected_answer": "9 days of casual leave, one credited each month from July to April.",
+    "expected_policies": ["Employee Leave Policy"],
+    "must_include": [["\\b9\\b", "\\bnine\\b"]]
+  },
+  {
+    "id": "Q5",
+    "difficulty": "medium",
+    "question": "What happens if parents miss a parent-teacher meeting without telling the teacher beforehand?",
+    "expected_status": "answered",
+    "expected_answer": "The teacher will not reschedule the meeting until the next scheduled PMI (if they inform in advance, the teacher makes time later).",
+    "expected_policies": ["Parent-Teacher Meeting (PMI) Attendance Policy"],
+    "must_include": [["next (scheduled|official)", "until the next"]]
+  },
+  {
+    "id": "Q6",
+    "difficulty": "hard",
+    "question": "If a student is absent for a week, what happens to their pending work?",
+    "expected_status": "answered",
+    "expected_answer": "Absence of more than two days: the school sends the student's books home with a diary note; parents ensure the missed work is completed and books are returned intact within the teacher's deadline; an SMS/email reminder is sent and the teacher follows up. (The work-completion rule for 2 days or less does not apply.)",
+    "expected_policies": ["Student Absenteeism and Work Completion Policy"],
+    "must_include": [["books"], ["diary"], ["parent"]]
+  },
+  {
+    "id": "Q7",
+    "difficulty": "hard",
+    "question": "Can a student be expelled for bullying?",
+    "expected_status": "answered",
+    "expected_answer": "Yes, for cyberbullying: the adopted Student Acceptable ICT Use Agreement lists cyberbullying as a major offence that 'may result in expulsion' (p. 20). For bullying in general, the adopted Code of Conduct only goes up to major disciplinary action/stand-down (3-10 days); expulsion for repeated bullying appears only in a *suggested* addition, which is not adopted policy, and the answer must say so. (Expected answer corrected after the first run: I had originally missed the ICT agreement clause; the system found it.)",
+    "expected_policies": ["Student Code of Conduct", "Student Acceptable ICT Use Agreement"],
+    "must_include": [["expul"], ["cyber"], ["suggest", "not (yet )?adopted", "proposed", "not part of the (adopted|official)"]]
+  },
+  {
+    "id": "Q8",
+    "difficulty": "hard",
+    "question": "How much maternity leave does a confirmed female teacher get for her first child?",
+    "expected_status": "answered",
+    "expected_answer": "26 weeks (6 months) with full salary, of which up to 8 weeks can be taken before the expected delivery date. Careful-reading point: the Maternity Policy is marked 'yet to approve' by the School Core Team.",
+    "expected_policies": ["Maternity Policy"],
+    "must_include": [["26 weeks", "26-week", "six months", "6 months"], ["approv"]]
+  },
+  {
+    "id": "Q9",
+    "difficulty": "unanswerable",
+    "question": "What are the tuition fees for a Grade 5 student?",
+    "expected_status": "not_found",
+    "expected_answer": "Not in the document. (Near miss: the Employee Benefit Scheme describes tuition-fee waivers for staff children, but no fee amounts.)",
+    "expected_policies": [],
+    "must_include": []
+  },
+  {
+    "id": "Q10",
+    "difficulty": "unanswerable",
+    "question": "How much homework are Grade 3 students given each night?",
+    "expected_status": "not_found",
+    "expected_answer": "Not in the document.",
+    "expected_policies": [],
+    "must_include": []
+  }
+]

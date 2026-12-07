@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ask{% endblock %}
+{% block main_class %}container-fluid chat-layout{% endblock %}
+{% block messages_class %}px-3 pt-3{% endblock %}
+{% block content %}
+<div class="row g-0 h-100">
+  <aside class="col-md-3 col-xl-2 border-end chat-sidebar d-none d-md-flex flex-column">
+    <div class="p-3"><a class="btn btn-outline-primary w-100" href="{% url 'assistant:chat' %}">New conversation</a></div>
+    <nav class="flex-grow-1 overflow-auto px-2 pb-3" aria-label="Conversations">
+      {% for s in sessions %}
+        <a class="session-link {% if active and active.pk == s.pk %}active{% endif %}" href="{% url 'assistant:session' s.pk %}">{{ s.title }}</a>
+      {% empty %}
+        <p class="small text-body-secondary px-2">Your conversations will appear here.</p>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <section class="col-md-9 col-xl-10 d-flex flex-column chat-main">
+    <div id="chat-log" class="flex-grow-1 overflow-auto p-3 p-lg-4" aria-live="polite">
+      {% if not has_documents %}
+        <div class="alert alert-warning">No policy documents are indexed yet{% if user.is_admin_role %} — <a href="{% url 'documents:list' %}">upload one</a>{% else %}. Please check back later{% endif %}.</div>
+      {% endif %}
+      <div id="empty-state" class="text-center text-body-secondary py-5 {% if active %}d-none{% endif %}">
+        <h1 class="h5 text-body">What would you like to know?</h1>
+        <p class="small">Answers come only from the school's policy documents, with citations.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+          <button class="btn btn-sm btn-outline-secondary example">If a student is absent for a week, what happens to their pending work?</button>
+          <button class="btn btn-sm btn-outline-secondary example">What's the school's policy on non-vegetarian food?</button>
+          <button class="btn btn-sm btn-outline-secondary example">How many casual leaves do teachers get?</button>
+        </div>
+      </div>
+    </div>
+
+    <form id="chat-form" class="border-top p-3 bg-body" autocomplete="off">
+      <div class="input-group">
+        <textarea id="question" class="form-control" rows="1" maxlength="{{ max_question_chars }}"
+                  placeholder="Ask about a school policy…" aria-label="Your question" required></textarea>
+        <button id="send" class="btn btn-primary" type="submit">Ask</button>
+      </div>
+      <div class="form-text small">Enter to send · Shift+Enter for a new line · Answers can be wrong: check the cited policy.</div>
+    </form>
+  </section>
+</div>
+
+{{ messages_json|json_script:"initial-messages" }}
+<script id="chat-config" type="application/json">{
+  "sessionId": {% if active %}{{ active.pk }}{% else %}null{% endif %},
+  "askUrl": "{% url 'assistant:api-ask' %}",
+  "feedbackUrl": "{% url 'assistant:api-feedback' 0 %}",
+  "webSearchUrl": "{% url 'assistant:api-web-search' %}",
+  "ticketUrl": "{% url 'support:create' %}",
+  "sessionUrl": "{% url 'assistant:session' 0 %}",
+  "webSearchEnabled": {{ web_search_enabled|yesno:"true,false" }}
+}</script>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

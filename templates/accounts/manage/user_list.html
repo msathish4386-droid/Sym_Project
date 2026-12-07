@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">Users</h1>
+  <form method="get" class="d-flex flex-wrap gap-2">
+    {{ form.q }} {{ form.role }} {{ form.status }}
+    <button class="btn btn-sm btn-primary" type="submit">Filter</button>
+  </form>
+</div>
+{% if page.object_list %}
+<div class="table-responsive">
+  <table class="table align-middle small">
+    <thead><tr><th>User</th><th>Role</th><th>Conversations</th><th>Tickets</th><th>Last sign-in</th><th>Joined</th></tr></thead>
+    <tbody>
+    {% for u in page %}
+      <tr class="{% if not u.is_active %}text-body-secondary{% endif %}">
+        <td>
+          <a class="fw-medium" href="{% url 'accounts:manage-user' u.pk %}">{{ u.get_full_name|default:u.username }}</a>
+          <div>{{ u.username }} · {{ u.email }}</div>
+        </td>
+        <td>
+          <span class="badge role-{{ u.role }}">{{ u.role_label }}</span>
+          {% if not u.is_active %}<span class="badge text-bg-light border">Deactivated</span>{% endif %}
+        </td>
+        <td>{{ u.n_sessions }}</td>
+        <td>{{ u.n_tickets }}</td>
+        <td>{% if u.last_login %}{{ u.last_login|timesince }} ago{% else %}never{% endif %}</td>
+        <td>{{ u.date_joined|date:"j M Y" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="d-flex gap-2">
+  {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?{{ query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span class="small text-body-secondary align-self-center">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?{{ query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="text-body-secondary">No users match these filters.</p>
+{% endif %}
+{% endblock %}

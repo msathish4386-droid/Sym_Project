@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">{{ user.get_full_name|default:user.username }}</h1>
+<p class="text-body-secondary small mb-4">
+  {{ user.role_label }} · {{ stats.conversations }} conversation{{ stats.conversations|pluralize }} ·
+  {{ stats.tickets }} ticket{{ stats.tickets|pluralize }}
+</p>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h6 mb-3">Profile</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="profile">
+        {% include "includes/form_fields.html" with form=profile_form %}
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h6 mb-3">Change password</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="password">
+        {% include "includes/form_fields.html" with form=password_form %}
+        <button class="btn btn-outline-primary" type="submit">Update password</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

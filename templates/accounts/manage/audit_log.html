@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h4 mb-0">Audit log</h1>
+  <form method="get">
+    <select name="action" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Filter by action">
+      <option value="">All actions</option>
+      {% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+{% if page.object_list %}
+<div class="table-responsive">
+  <table class="table small align-middle">
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Account</th><th>Details</th></tr></thead>
+    <tbody>
+    {% for e in page %}
+      <tr>
+        <td class="text-nowrap">{{ e.created_at|date:"j M Y H:i" }}</td>
+        <td>{{ e.actor_name }}</td>
+        <td><code>{{ e.action }}</code></td>
+        <td>{% if e.target_user %}<a href="{% url 'accounts:manage-user' e.target_user_id %}">{{ e.target_name }}</a>{% else %}{{ e.target_name|default:"—" }}{% endif %}</td>
+        <td>{{ e.summary }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="d-flex gap-2">
+  {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?action={{ action|urlencode }}&amp;page={{ page.previous_page_number }}">Newer</a>{% endif %}
+  {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?action={{ action|urlencode }}&amp;page={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="text-body-secondary">Nothing recorded yet.</p>
+{% endif %}
+{% endblock %}

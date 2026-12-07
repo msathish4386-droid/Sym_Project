@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.pk }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h4 mb-0">#{{ ticket.pk }} {{ ticket.subject }}</h1>
+      <span class="badge ticket-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+    </div>
+    <p class="small text-body-secondary">Raised by {{ ticket.user.get_full_name|default:ticket.user.username }} {{ ticket.created_at|timesince }} ago</p>
+
+    <div class="card mb-3"><div class="card-body" style="white-space: pre-wrap">{{ ticket.description }}</div></div>
+
+    {% if ticket.related_message %}
+    <details class="mb-3 small">
+      <summary class="text-body-secondary">Assistant answer this ticket was raised from</summary>
+      <div class="mt-2 p-2 border rounded" style="white-space: pre-wrap">{{ ticket.related_message.content }}</div>
+    </details>
+    {% endif %}
+
+    {% for reply in replies %}
+    <div class="reply mb-3 {% if reply.is_staff_reply %}staff{% endif %}">
+      <div class="small text-body-secondary">
+        {{ reply.author.get_full_name|default:reply.author.username|default:"Deleted user" }}
+        {% if reply.is_staff_reply %}<span class="badge text-bg-primary">Staff</span>{% endif %}
+        · {{ reply.created_at|timesince }} ago
+      </div>
+      <div style="white-space: pre-wrap">{{ reply.body }}</div>
+    </div>
+    {% endfor %}
+
+    {% if ticket.status != 'closed' %}
+    <form method="post" novalidate class="mt-3">
+      {% csrf_token %}
+      {% include "includes/form_fields.html" with form=reply_form %}
+      <button class="btn btn-primary" type="submit">Send reply</button>
+    </form>
+    {% else %}
+    <p class="text-body-secondary small">This ticket is closed.</p>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    {% if manage_form %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6">Manage</h2>
+      <form method="post" action="{% url 'support:manage' ticket.pk %}">
+        {% csrf_token %}
+        {% include "includes/form_fields.html" with form=manage_form %}
+        <button class="btn btn-outline-primary btn-sm" type="submit">Update</button>
+      </form>
+    </div></div>
+    {% endif %}
+    {% if can_close %}
+    <form method="post" action="{% url 'support:close' ticket.pk %}" class="mb-2">
+      {% csrf_token %}
+      <button class="btn btn-outline-secondary btn-sm" type="submit">Close this ticket</button>
+    </form>
+    {% endif %}
+    {% if user.is_support_staff %}
+    <p class="small mb-2"><a href="{% url 'accounts:manage-user' ticket.user_id %}">View {{ ticket.user.username }}'s account</a></p>
+    {% endif %}
+    {% if user.is_admin_role %}
+    <form method="post" action="{% url 'support:delete' ticket.pk %}"
+          onsubmit="return confirm('Delete ticket #{{ ticket.pk }} and all its replies? This cannot be undone.');">
+      {% csrf_token %}
+      <button class="btn btn-outline-danger btn-sm" type="submit">Delete ticket</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

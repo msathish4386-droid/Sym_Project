@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ target.username }}{% endblock %}
+{% block content %}
+<p class="small mb-2"><a href="{% url 'accounts:manage-users' %}">← All users</a></p>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h4 mb-0">{{ target.get_full_name|default:target.username }}</h1>
+  <span class="badge role-{{ target.role }}">{{ target.role_label }}</span>
+  {% if not target.is_active %}<span class="badge text-bg-light border">Deactivated</span>{% endif %}
+</div>
+<p class="small text-body-secondary">
+  {{ target.username }} · {{ target.email }} · joined {{ target.date_joined|date:"j M Y" }} ·
+  last sign-in {% if target.last_login %}{{ target.last_login|timesince }} ago{% else %}never{% endif %}
+</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="small text-body-secondary">Conversations</div><div class="h5 mb-0">{{ stats.conversations }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="small text-body-secondary">Questions asked</div><div class="h5 mb-0">{{ stats.questions }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="small text-body-secondary">Not found in policies</div><div class="h5 mb-0">{{ stats.not_found }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="small text-body-secondary">Open tickets</div><div class="h5 mb-0">{{ stats.tickets_open }}</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h6">Tickets</h2>
+    {% if tickets %}
+    <div class="list-group mb-4">
+      {% for t in tickets %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'support:detail' t.pk %}">
+        <span>#{{ t.pk }} {{ t.subject }}</span><span class="badge ticket-{{ t.status }}">{{ t.get_status_display }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}<p class="small text-body-secondary mb-4">No tickets.</p>{% endif %}
+
+    <h2 class="h6">Conversations</h2>
+    {% if sessions %}
+    <div class="list-group mb-2">
+      {% for s in sessions %}
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <span>
+          {% if can_view_transcripts %}<a href="{% url 'accounts:manage-conversation' s.pk %}">{{ s.title }}</a>
+          {% else %}<span class="text-body-secondary">Conversation</span>{% endif %}
+          <span class="small text-body-secondary">· {{ s.n_messages }} messages · {{ s.updated_at|timesince }} ago</span>
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% if not can_view_transcripts %}<p class="small text-body-secondary">Conversation content is visible to administrators only.</p>{% endif %}
+    {% else %}<p class="small text-body-secondary">No conversations.</p>{% endif %}
+
+    {% if audit_entries is not None %}
+    <h2 class="h6 mt-4">Recent changes to this account</h2>
+    {% if audit_entries %}
+    <ul class="list-unstyled small">
+      {% for e in audit_entries %}
+      <li class="mb-1"><span class="text-body-secondary">{{ e.created_at|date:"j M Y H:i" }}</span> · {{ e.actor_name }} · <code>{{ e.action }}</code> {{ e.summary }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="small text-body-secondary">No changes recorded.</p>{% endif %}
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    {% if edit_form %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6 mb-3">Account details</h2>
+      <form method="post" action="{% url 'accounts:manage-user-edit' target.pk %}" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" with form=edit_form %}
+        <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
+      </form>
+    </div></div>
+    {% elif user.pk == target.pk %}
+    <p class="small text-body-secondary">This is your account. Change your own details on <a href="{% url 'accounts:profile' %}">your profile</a>.</p>
+    {% else %}
+    <p class="small text-body-secondary">Only administrators can edit {{ target.role_label|lower }} accounts.</p>
+    {% endif %}
+
+    {% if can_administer %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6 mb-3">Role</h2>
+      {% if target.is_superuser %}
+        <p class="small mb-0">Superusers are always administrators.</p>
+      {% else %}
+      <form method="post" action="{% url 'accounts:manage-user-role' target.pk %}" class="d-flex gap-2">
+        {% csrf_token %}
+        {{ role_form.role }}
+        <button class="btn btn-outline-primary btn-sm" type="submit">Change</button>
+      </form>
+      {% endif %}
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6 mb-3">Set a new password</h2>
+      <form method="post" action="{% url 'accounts:manage-user-password' target.pk %}" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" with form=password_form %}
+        <button class="btn btn-outline-primary btn-sm" type="submit">Set password</button>
+      </form>
+      <p class="form-text small mb-0">Signs the user out everywhere.</p>
+    </div></div>
+
+    <div class="card border-danger-subtle"><div class="card-body">
+      <h2 class="h6 mb-3">Danger zone</h2>
+      <form method="post" action="{% url 'accounts:manage-user-toggle' target.pk %}" class="mb-3">
+        {% csrf_token %}
+        {% if target.is_active %}
+          <button class="btn btn-outline-warning btn-sm" type="submit">Deactivate account</button>
+          <div class="form-text small">They can't sign in until reactivated. Their data is kept.</div>
+        {% else %}
+          <button class="btn btn-outline-success btn-sm" type="submit">Reactivate account</button>
+        {% endif %}
+      </form>
+      <form method="post" action="{% url 'accounts:manage-user-delete' target.pk %}">
+        {% csrf_token %}
+        <label class="form-label small" for="confirm_username">Type <strong>{{ target.username }}</strong> to delete this account and all its conversations and tickets:</label>
+        <div class="d-flex gap-2">
+          <input class="form-control form-control-sm" id="confirm_username" name="confirm_username" autocomplete="off">
+          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+        </div>
+      </form>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
